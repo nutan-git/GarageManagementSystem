@@ -1,0 +1,11 @@
+# Ignore Frontend junk
+node_modules/
+build/
+.env
+
+# Ignore Backend junk
+bin/
+obj/
+.vs/
+*.user
+appsettings.Development.json

@@ -1,0 +1,34 @@
+
+/* Grid body cell borders */
+.customer-grid .dx-datagrid .dx-row > td {
+  border: 2px solid rgba(131, 128, 128, 0.855) !important;
+}
+
+/* Grid header borders + styling */
+.customer-grid .dx-datagrid .dx-header-row > td {
+  border: 2px solid rgba(131, 128, 128, 0.855) !important;
+  font-weight: bold !important;
+  font-size: 15px;
+  color: rgba(80, 5, 185, 0.947) !important;
+}
+
+/* Search input text */
+.customer-grid .dx-datagrid-search-panel input {
+  font-weight: bold !important;
+  font-size: 14px;
+  color: rgba(74, 73, 73, 0.875);
+}
+
+.customer-grid .dx-datagrid-group-panel .dx-group-panel-message {
+  font-weight: bold;
+  font-size: 18px;
+  color: rgba(4, 0, 9, 0.674);
+}
+
+/* Remove blue focused row border */
+.customer-grid .dx-datagrid-rowsview .dx-row.dx-row-focused,
+.customer-grid .dx-datagrid-rowsview .dx-row.dx-row-focused > td {
+  background-color: rgba(246, 136, 144, 0.307) !important;
+  color: inherit !important;
+  outline: none !important;
+}
