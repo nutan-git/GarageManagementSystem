@@ -1,5 +1,6 @@
 ﻿using GarageManagementSystem.Data;
 using GarageManagementSystem.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -93,6 +94,7 @@ namespace GarageManagementSystem.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Owner,Manager")]
         public async Task<ActionResult> DeleteServiceRecord(int id)
         {
             var serviceRecord = await _context.ServiceRecords.FindAsync(id);

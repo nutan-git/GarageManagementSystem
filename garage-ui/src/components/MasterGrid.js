@@ -19,8 +19,12 @@ const MasterGrid = ({
   title, 
   onSave, 
   onDelete, 
-  children, // This holds the Edit Form items
-  className // To support specific classes like "customer-grid"
+  children,
+  className,
+  
+  // --- RBAC: Accept the permissions as props (default to true so other pages don't break) ---
+  allowUpdating = true,
+  allowDeleting = true
 }) => {
 
   // Logic to handle the Group Panel Title dynamically
@@ -74,7 +78,13 @@ const MasterGrid = ({
         ))}
 
         {/* 3. REUSABLE EDITING POPUP */}
-        <Editing mode="popup" allowUpdating={true} allowDeleting={true} useIcons={true}>
+        {/* --- RBAC CHANGE 2: Pass the dynamic props instead of hardcoding 'true' --- */}
+        <Editing 
+            mode="popup" 
+            allowUpdating={allowUpdating} 
+            allowDeleting={allowDeleting} 
+            useIcons={true}
+        >
             <Popup title={`Edit ${title}`} showTitle={true} width={700} height={525} />
             <Form>
                 {children} 

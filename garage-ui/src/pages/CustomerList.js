@@ -4,6 +4,7 @@ import MasterGrid from "../components/MasterGrid";
 import { RequiredRule, EmailRule, PatternRule, StringLengthRule } from "devextreme-react/data-grid";
 import { Item as DxItem } from "devextreme-react/form";
 import { validateCustomerName, validateMobile, validateEmail, validateCity, validateAddress, trimObject } from "../utils/validators";
+import notify from "devextreme/ui/notify";
 
 const CustomerList = () => {
   const [customers, setCustomers] = useState([]);
@@ -15,6 +16,10 @@ const CustomerList = () => {
     address: "",
   });
   const [validationErrors, setValidationErrors] = useState({});
+
+  // --- RBAC 1: Get the role and check if they are management ---
+  const userRole = localStorage.getItem("userRole") || "";
+  const isManagement = userRole.includes("Owner") || userRole.includes("Manager");
 
   const loadCustomers = async () => {
     try {
@@ -76,8 +81,11 @@ const CustomerList = () => {
     const mobileValidation = validateMobile(newCustomer.mobile);
     if (!mobileValidation.valid) errors.mobile = mobileValidation.message;
 
-    const emailValidation = validateEmail(newCustomer.email);
-    if (!emailValidation.valid) errors.email = emailValidation.message;
+    // Only validate email if it's not empty, since we made it optional
+    if (newCustomer.email) {
+      const emailValidation = validateEmail(newCustomer.email);
+      if (!emailValidation.valid) errors.email = emailValidation.message;
+    }
 
     const cityValidation = validateCity(newCustomer.city);
     if (!cityValidation.valid) errors.city = cityValidation.message;
@@ -90,9 +98,12 @@ const CustomerList = () => {
       return;
     }
 
-    try {
+try {
       const trimmedData = trimObject(newCustomer);
-      await customerService.create(trimmedData);
+      
+      // 1. Capture the response from the API
+      const response = await customerService.create(trimmedData); 
+      
       await loadCustomers();
 
       setNewCustomer({
@@ -105,7 +116,6 @@ const CustomerList = () => {
       setValidationErrors({});
 
       const closeButton = document.querySelector("#addCustomerModal .btn-close");
-      
       if (closeButton) {
         closeButton.click();
       } else {
@@ -114,10 +124,20 @@ const CustomerList = () => {
         modalInstance?.hide();
       }
 
-      alert("Customer added successfully!");
+      // --- 2. THE MAGIC: Check the status code for the correct message ---
+      if (response.status === 200) {
+          // It was a soft-deleted user being restored!
+          notify("Previous customer account successfully restored!", "success", 4000);
+      } else {
+          // It was a 201 Created (brand new user)
+          notify("New customer added successfully!", "success", 3000);
+      }
+
     } catch (error) {
       console.error("Error adding customer:", error);
-      alert("Failed to add customer. Another customer with same details might already exist.");
+      
+      // Also upgrade your error message to a Toast!
+      notify("Failed to add customer. Check for duplicates.", "error", 4000);
     }
   };
 
@@ -144,19 +164,16 @@ const CustomerList = () => {
       dataField: "email",
       caption: "Email Address",
       children: [
-        <RequiredRule key="req" message="Email is required" />,
         <EmailRule key="email" message="Email format is invalid" />,
       ],
     },
     {
       dataField: "city",
       caption: "City",
-      children: [<RequiredRule key="req" message="City is required" />],
     },
     {
       dataField: "address",
       caption: "Address",
-      children: [<RequiredRule key="req" message="Address is required" />],
     },
   ];
 
@@ -166,21 +183,28 @@ const CustomerList = () => {
         <h2 className="fw-bold" style={{ color: "#87193a" }}>
           Customer Management
         </h2>
-        <button
-          className="btn btn-primary"
-          data-bs-toggle="modal"
-          data-bs-target="#addCustomerModal"
-        >
-          + Add New Customer
-        </button>
+        
+        {/* --- RBAC 2: Hide Add Button from non-management --- */}
+        {isManagement && (
+          <button
+            className="btn btn-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#addCustomerModal"
+          >
+            + Add New Customer
+          </button>
+        )}
       </div>
 
+      {/* --- RBAC 3: Disable edit/delete for non-management --- */}
       <MasterGrid
         data={customers}
         columns={columns}
         title="Customer Details"
-        onSave={handleRowUpdating}
-        onDelete={handleRowRemoving}
+        onSave={isManagement ? handleRowUpdating : null}
+        onDelete={isManagement ? handleRowRemoving : null}
+        allowUpdating={isManagement}
+        allowDeleting={isManagement}
         className="customer-grid"
       >
         {/* EDIT FORM LAYOUT */}
@@ -199,13 +223,8 @@ const CustomerList = () => {
       </MasterGrid>
 
       {/* ADD CUSTOMER MODAL */}
-      <div
-        className="modal fade"
-        id="addCustomerModal"
-        tabIndex="-1"
-        aria-hidden="true"
-      >
-        <div className="modal-dialog">
+      <div className="modal fade" id="addCustomerModal" tabIndex="-1" aria-hidden="true">
+         <div className="modal-dialog">
           <div className="modal-content">
             <div
               className="modal-header text-white"

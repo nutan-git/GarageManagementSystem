@@ -10,6 +10,10 @@ const Dashboard = () => {
     totalRevenue: 0,
   });
 
+  // Fetch the role to determine what cards to show
+  const userRole = localStorage.getItem("userRole") || "";
+  const isManagement = userRole.includes("Owner") || userRole.includes("Manager");
+
   useEffect(() => {
     loadStats();
   }, []);
@@ -30,7 +34,7 @@ const Dashboard = () => {
       </h2>
 
       <div className="row">
-        {/* Card 1: Active Jobs (Most Important) */}
+        {/* Card 1: Active Jobs (Most Important - Visible to All) */}
         <div className="col-md-3 mb-4">
           <div className="card text-white bg-danger shadow h-100">
             <div className="card-body">
@@ -50,20 +54,22 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Card 2: Total Revenue */}
-        <div className="col-md-3 mb-4">
-          <div className="card text-white bg-success shadow h-100">
-            <div className="card-body">
-              <h5 className="card-title">Total Revenue</h5>
-              <p className="card-text display-4 fw-bold">
-                ₹{stats.totalRevenue.toLocaleString()}
-              </p>
-              <p className="small">Total earnings from services</p>
+        {/* Card 2: Total Revenue (Management Only) */}
+        {isManagement && (
+          <div className="col-md-3 mb-4">
+            <div className="card text-white bg-success shadow h-100">
+              <div className="card-body">
+                <h5 className="card-title">Total Revenue</h5>
+                <p className="card-text display-4 fw-bold">
+                  ₹{stats.totalRevenue.toLocaleString()}
+                </p>
+                <p className="small">Total earnings from services</p>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* Card 3: Total Vehicles */}
+        {/* Card 3: Total Vehicles (Visible to All) */}
         <div className="col-md-3 mb-4">
           <div className="card text-dark bg-light shadow h-100 border-start border-primary border-5">
             <div className="card-body">
@@ -76,18 +82,20 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Card 4: Total Customers */}
-        <div className="col-md-3 mb-4">
-          <div className="card text-dark bg-light shadow h-100 border-start border-info border-5">
-            <div className="card-body">
-              <h5 className="card-title text-info">Total Customers</h5>
-              <p className="card-text display-4 fw-bold">
-                {stats.totalCustomers}
-              </p>
-              <p className="small text-muted">Happy clients</p>
+        {/* Card 4: Total Customers (Management Only) */}
+        {isManagement && (
+          <div className="col-md-3 mb-4">
+            <div className="card text-dark bg-light shadow h-100 border-start border-info border-5">
+              <div className="card-body">
+                <h5 className="card-title text-info">Total Customers</h5>
+                <p className="card-text display-4 fw-bold">
+                  {stats.totalCustomers}
+                </p>
+                <p className="small text-muted">Happy clients</p>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Quick Actions Section */}
@@ -97,7 +105,12 @@ const Dashboard = () => {
             <div className="card-header bg-white fw-bold">Quick Actions</div>
             <div className="card-body">
               <Link to="/services" state={{ openAdd: false }} className="btn btn-primary me-2"> + Open New Job Card </Link>
-              <Link to="/customers" className="btn btn-outline-secondary me-2"> Add Customer </Link>
+              
+              {/* Add Customer Button (Management Only) */}
+              {isManagement && (
+                <Link to="/customers" className="btn btn-outline-secondary me-2"> Add Customer </Link>
+              )}
+              
               <Link to="/vehicles" className="btn btn-outline-secondary"> Register Vehicle </Link>              
             </div>
           </div>
