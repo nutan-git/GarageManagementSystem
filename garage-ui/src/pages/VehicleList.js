@@ -19,6 +19,11 @@ const VehicleList = () => {
     registrationNumber: "",
     chasisNumber: ""
   });
+
+  // --- RBAC: Check if user is Management ---
+  const userRole = localStorage.getItem("userRole") || "";
+  const isManagement = userRole.includes("Owner") || userRole.includes("Manager");
+  
   const [validationErrors, setValidationErrors] = useState({});
 
   // 2. DEFINE LOAD DATA FUNCTION
@@ -190,7 +195,9 @@ const VehicleList = () => {
         columns={columns}
         title="Vehicle Details"
         onSave={handleRowUpdating}
-        onDelete={handleRowRemoving}
+        // --- RBAC: Only management can delete ---
+        onDelete={isManagement ? handleRowRemoving : null} 
+        allowDeleting={isManagement}
       >
         {/* EDIT FORM LAYOUT */}
         <DxItem itemType="group" colCount={2} colSpan={2}>

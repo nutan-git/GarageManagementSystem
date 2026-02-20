@@ -10,6 +10,7 @@ namespace GarageManagementSystem.Data
         public DbSet<Customer> Customers { get; set; }
         public DbSet<Vehicle> Vehicles { get; set; }
         public DbSet<ServiceRecord> ServiceRecords { get; set; }
+        public DbSet<User> Users { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -34,6 +35,11 @@ namespace GarageManagementSystem.Data
                 .WithOne(v => v.Customer)
                 .HasForeignKey(v => v.CustomerId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<User>()
+                .HasIndex(u => u.ContactNumber)
+                .IsUnique();
+
         }
     }
 }

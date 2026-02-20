@@ -9,4 +9,29 @@ const api = axios.create({
     },
 });
 
+// MNC-Standard: Attach JWT token automatically to every request
+api.interceptors.request.use((config) => {
+    const token = localStorage.getItem("token"); 
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+}, (error) => {
+    return Promise.reject(error);
+});
+
+api.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        // If the Backend returns 401, the token is dead. 
+        // We must clear storage and send them to Login.
+        if (error.response && error.response.status === 401) {
+            localStorage.removeItem("token");
+            localStorage.removeItem("userRole");
+            window.location.href = "/login"; 
+        }
+        return Promise.reject(error);
+    }
+);
+
 export default api;

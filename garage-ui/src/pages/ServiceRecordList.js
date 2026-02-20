@@ -20,6 +20,11 @@ const ServiceRecordList = () => {
     status: "Pending",
     dateOfService: new Date().toISOString().split("T")[0],
   });
+
+  // --- RBAC: Check if user is Management ---
+  const userRole = localStorage.getItem("userRole") || "";
+  const isManagement = userRole.includes("Owner") || userRole.includes("Manager");
+  
   const [validationErrors, setValidationErrors] = useState({});
 
   useEffect(() => {
@@ -227,7 +232,9 @@ const ServiceRecordList = () => {
         columns={columns}
         title="Job Card Details"
         onSave={handleSave}
-        onDelete={handleDelete}
+        // --- RBAC: Only management can delete ---
+        onDelete={isManagement ? handleDelete : null} 
+        allowDeleting={isManagement}
       >
         {/* EDIT FORM LAYOUT (Inside Grid) */}
         <DxItem itemType="group" colCount={2} colSpan={2}>
